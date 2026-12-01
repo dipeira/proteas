@@ -141,6 +141,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         body {
             padding: 20px;
         }
+
+        body h1.postgrad-title {
+            font-size: 1.75rem !important;
+            color: #0f3f66 !important;
+            margin-bottom: 18px !important;
+        }
         
         /* Main header styling */
         .imagetable th {
@@ -212,17 +218,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .imagetable input[type="submit"],
         .imagetable textarea,
         .imagetable select {
-            border: 1px solid #d1d5db;
+            border: 1px solid #cbd5e1;
             border-radius: 6px;
-            padding: 8px 12px;
+            padding: 9px 12px;
+            font-size: 14px;
+            color: #1f2937;
+            background-color: #ffffff;
             transition: border-color 0.2s, box-shadow 0.2s;
             width: 100%;
             box-sizing: border-box;
         }
+
+        .imagetable input[type="text"]:disabled,
+        .imagetable input[type="date"]:disabled,
+        .imagetable textarea:disabled,
+        .imagetable select:disabled {
+            background-color: #f1f5f9;
+            color: #64748b;
+            border-color: #e2e8f0;
+            cursor: not-allowed;
+        }
         
         .imagetable textarea {
-            min-height: 80px;
+            min-height: 88px;
             resize: vertical;
+            line-height: 1.5;
         }
         
         .imagetable input[type="text"]:focus,
@@ -231,7 +251,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .imagetable select:focus {
             outline: none;
             border-color: #4FC5D6;
-            box-shadow: 0 0 0 3px rgba(79, 197, 214, 0.1);
+            box-shadow: 0 0 0 3px rgba(79, 197, 214, 0.18);
         }
         
         /* Buttons styling */
@@ -248,6 +268,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             transition: all 0.2s;
             box-shadow: 0 2px 4px rgba(79, 197, 214, 0.3);
             width: auto;
+            margin: 0;
         }
         
         .imagetable button:hover,
@@ -281,6 +302,144 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             accent-color: #4FC5D6;
             cursor: pointer;
             box-sizing: border-box;
+            margin: 0;
+        }
+
+        /* Edit & Create form layout */
+        .postgrad-form-wrapper {
+            max-width: 780px;
+            margin: 8px auto 28px;
+        }
+
+        .postgrad-form-table {
+            width: 100% !important;
+            margin: 0 auto;
+        }
+
+        .postgrad-form-table thead th {
+            display: table-cell;
+            padding: 16px 20px;
+            font-size: 1.1rem;
+            text-transform: none !important;
+        }
+
+        .postgrad-form-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .postgrad-form-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.3px;
+        }
+
+        .postgrad-form-table tbody td:first-child {
+            width: 32%;
+            min-width: 170px;
+            vertical-align: middle;
+            padding: 12px 18px;
+        }
+
+        .postgrad-form-table tbody td:first-child label {
+            display: block;
+            margin: 0;
+            line-height: 1.35;
+        }
+
+        .postgrad-form-table tbody tr.is-textarea td:first-child {
+            vertical-align: top;
+            padding-top: 16px;
+        }
+
+        .postgrad-form-table tbody td:nth-child(2) {
+            padding: 10px 18px;
+            vertical-align: middle;
+        }
+
+        .postgrad-form-table .checkbox-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 0;
+            cursor: pointer;
+            color: #475569;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .postgrad-form-table .readonly-value {
+            display: inline-block;
+            color: #475569;
+            font-size: 0.875rem;
+            background: #f1f5f9;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .postgrad-form-table tbody tr.form-actions-row td {
+            background: #f8fafc !important;
+            border-right: none !important;
+            border-top: 2px solid #e2e8f0 !important;
+            padding: 14px 18px !important;
+            width: auto !important;
+        }
+
+        .postgrad-form-table tbody tr.form-actions-row:hover td {
+            background: #f8fafc !important;
+            box-shadow: none;
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .postgrad-form-table tbody tr.form-actions-row td a.btn-back-list {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #334155 !important;
+            background: #e2e8f0;
+            text-decoration: none !important;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+        }
+
+        .postgrad-form-table tbody tr.form-actions-row td a.btn-back-list:hover {
+            background: #cbd5e1;
+            color: #0f172a !important;
+            text-decoration: none !important;
+            transform: translateY(-1px);
+        }
+
+        .imagetable button.btn-save {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+            padding: 10px 24px;
+            font-size: 0.9375rem;
+        }
+
+        .imagetable button.btn-save:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            box-shadow: 0 4px 8px rgba(16, 185, 129, 0.35);
         }
         
         /* Modal-specific styling */
@@ -300,140 +459,187 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             .imagetable td:first-child {
                 width: 30%;
             }
+            .postgrad-form-table tbody td:first-child {
+                width: 38%;
+                min-width: 120px;
+                padding: 10px 12px;
+            }
+            .postgrad-form-table tbody td:nth-child(2) {
+                padding: 10px 12px;
+            }
         }
     </style>
 </head>
 <body>
 
-<h1><?php echo $page_name; ?></h1>
-
 <?php
+/**
+ * Render an HTML input control for a database column in edit/create forms.
+ */
+function renderPostgradFormField(array $column, $value, bool $is_disabled): string {
+    $name = $column['COLUMN_NAME'];
+    $field_id = 'field_' . htmlspecialchars($name, ENT_QUOTES);
+    $safe_name = htmlspecialchars($name, ENT_QUOTES);
+    $disabled_attr = $is_disabled ? ' disabled' : '';
+
+    switch ($column['DATA_TYPE']) {
+        case 'varchar':
+        case 'int':
+            return "<input type='text' id='{$field_id}' name='{$safe_name}' value='" . htmlspecialchars((string)($value ?? ''), ENT_QUOTES) . "'{$disabled_attr}>";
+        case 'date':
+            return "<input type='date' id='{$field_id}' name='{$safe_name}' value='" . htmlspecialchars((string)($value ?? ''), ENT_QUOTES) . "'{$disabled_attr}>";
+        case 'tinyint':
+            $is_checked = ((int)$value === 1) ? ' checked' : '';
+            return "<input type='checkbox' id='{$field_id}' name='{$safe_name}'{$is_checked}{$disabled_attr}>";
+        case 'text':
+            return "<textarea id='{$field_id}' name='{$safe_name}' rows='4' cols='80'{$disabled_attr}>" . htmlspecialchars((string)($value ?? ''), ENT_QUOTES) . "</textarea>";
+        case 'enum':
+            preg_match("/^enum\((.*)\)$/", $column['COLUMN_TYPE'], $matches);
+            $enum_values = str_getcsv($matches[1] ?? '', ',', "'");
+            $html = "<select id='{$field_id}' name='{$safe_name}'{$disabled_attr}>";
+            foreach ($enum_values as $option_val) {
+                $is_selected = ((string)$value === (string)$option_val) ? ' selected' : '';
+                $safe_opt = htmlspecialchars($option_val, ENT_QUOTES);
+                $html .= "<option value='{$safe_opt}'{$is_selected}>{$safe_opt}</option>";
+            }
+            $html .= "</select>";
+            return $html;
+        case 'timestamp':
+            $formatted = (!empty($value) && strpos((string)$value, '0000-00-00') !== 0)
+                ? date("d-m-Y, H:i:s", strtotime($value))
+                : '—';
+            return "<span class='readonly-value'>" . htmlspecialchars($formatted, ENT_QUOTES) . "</span>";
+        default:
+            return '';
+    }
+}
+
+/**
+ * Build the "return to employee card" button HTML for a given AFM, or '' if none matches.
+ */
+function renderEmployeeProfileLink(mysqli $mysqli, string $afm_value): string {
+    if ($afm_value === '' || $afm_value === 'all') {
+        return '';
+    }
+    $escaped_afm = $mysqli->real_escape_string($afm_value);
+    $sources = [
+        'ektaktoi' => 'ektaktoi.php',
+        'employee' => 'employee.php',
+    ];
+    foreach ($sources as $tbl => $target_page) {
+        $res = $mysqli->query("SELECT id FROM $tbl WHERE afm LIKE '%$escaped_afm%' LIMIT 1");
+        if ($res && mysqli_num_rows($res) > 0) {
+            $row = $res->fetch_assoc();
+            $id = (int)$row['id'];
+            return "<p><button class='btn-link'><a href='{$target_page}?id={$id}&op=view'>← Επιστροφή στην καρτέλα εκπαιδευτικού</a></button></p>";
+        }
+    }
+    return '';
+}
+
 // Fetch single record for editing
 $edit_record = null;
 if (isset($_GET['edit'])):
-    $edit_id = $_GET['edit'];
+    $edit_id = (int)$_GET['edit'];
     $result = $mysqli->query("SELECT * FROM $table WHERE id = $edit_id");
-    $edit_record = $result->fetch_assoc();
-
+    $edit_record = $result ? $result->fetch_assoc() : null;
 ?>
 <!-- Edit Form -->
-    <h2>Επεξεργασία εγγραφής με ID: <?php echo $edit_record['id']; ?></h2>
-    <table border="1" class="imagetable tablesorter">
-        <form method="POST">
-            <?php foreach ($columns as $column):
-                $is_disabled = in_array($column['COLUMN_NAME'], $hide_edit_columns) ? 'disabled' : '';
-                
-                $input = '';
-                switch ($column['DATA_TYPE']) {
-                    case 'varchar':
-                    case 'int':
-                        $input = "<input type='text' name='". $column['COLUMN_NAME'] ."' value='". htmlspecialchars($edit_record[$column['COLUMN_NAME']], ENT_QUOTES) ."' $is_disabled>";
-                        break;
-                    case 'date':
-                        $input = "<input type='date' name='". $column['COLUMN_NAME'] ."' value='". $edit_record[$column['COLUMN_NAME']] ."'>";
-                        break;
-                    case 'tinyint':
-                        $is_checked = $edit_record[$column['COLUMN_NAME']] == 1 ? 'checked' : '';
-                        $input = "<input type='checkbox' name='". $column['COLUMN_NAME'] ."' ". $is_checked ."/>";
-                        break;
-                    case 'text':
-                        $input = "<textarea name='". $column['COLUMN_NAME'] ."' rows='4' cols='80'>".htmlspecialchars($edit_record[$column['COLUMN_NAME']], ENT_QUOTES)."</textarea>";
-                        break;
-                    case 'enum':
-                        // Extracting the enum values from COLUMN_TYPE
-                        preg_match("/^enum\((.*)\)$/", $column['COLUMN_TYPE'], $matches);
-                        $enum_values = str_getcsv($matches[1], ',', "'");
-                        $input = "<select name='". $column['COLUMN_NAME'] ."'>";
-                        foreach ($enum_values as $value) {
-                            $is_selected = $edit_record[$column['COLUMN_NAME']] == $value ? 'selected' : '';
-                            $input .= "<option value='$value' $is_selected>$value</option>";
-                        }
-                        $input .= "</select>";
-                        break;
-                    case 'timestamp':
-                        $input = "<p>" . date("d-m-Y, H:i:s",strtotime($edit_record[$column['COLUMN_NAME']])). "</p>";
-                    default:
-                        # code...
-                        break;
-                }
-                ?>
+<div class="postgrad-form-wrapper">
+    <h1 class="postgrad-title"><?php echo $page_name; ?></h1>
+    <?php if (!$edit_record): ?>
+        <p>Η εγγραφή δεν βρέθηκε.</p>
+    <?php else: ?>
+    <form method="POST">
+        <input type="hidden" name="<?php echo htmlspecialchars($search_column, ENT_QUOTES); ?>" value="<?php echo htmlspecialchars((string)$edit_record[$search_column], ENT_QUOTES); ?>">
+        <input type="hidden" name="id" value="<?php echo htmlspecialchars((string)$edit_record['id'], ENT_QUOTES); ?>">
+        <table class="imagetable postgrad-form-table">
+            <thead>
                 <tr>
-                <td><label><?php echo $column['COLUMN_COMMENT'] ?: $column['COLUMN_NAME']; ?>:</label></td>
-                <td><?php echo $input; ?></td>
+                    <th colspan="2">
+                        <div class="postgrad-form-header">
+                            <span>Επεξεργασία εγγραφής</span>
+                            <span class="postgrad-form-badge">ID: <?php echo htmlspecialchars((string)$edit_record['id'], ENT_QUOTES); ?></span>
+                        </div>
+                    </th>
                 </tr>
-            <?php endforeach; ?>
-            <tr><td>
-            <button type="submit" name="update">Ενημέρωση</button>
-            &nbsp;
-            <button class="btn-link btn-yellow"><a href="?<?php echo $search_column; ?>=<?php echo $edit_record[$search_column]; ?>">Λίστα</a></button>
-            </td><td></td></tr>
-            <input type="hidden" name="<?php echo $search_column ?>" value="<?php echo $edit_record[$search_column]; ?>">
-            <input type="hidden" name="id" value="<?php echo $edit_record['id']; ?>">
-        </form>
-    </table>
+            </thead>
+            <tbody>
+                <?php foreach ($columns as $column):
+                    $col_name = $column['COLUMN_NAME'];
+                    $is_disabled = in_array($col_name, $hide_edit_columns);
+                    $input = renderPostgradFormField($column, $edit_record[$col_name] ?? '', $is_disabled);
+                    $row_class = ($column['DATA_TYPE'] === 'text') ? ' class="is-textarea"' : '';
+                    $label_text = $column['COLUMN_COMMENT'] ?: $col_name;
+                    ?>
+                    <tr<?php echo $row_class; ?>>
+                        <td><label for="field_<?php echo htmlspecialchars($col_name, ENT_QUOTES); ?>"><?php echo htmlspecialchars($label_text, ENT_QUOTES); ?>:</label></td>
+                        <td><?php echo $input; ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                <tr class="form-actions-row">
+                    <td colspan="2">
+                        <div class="form-actions">
+                            <a class="btn-back-list" href="?<?php echo urlencode($search_column); ?>=<?php echo urlencode((string)$edit_record[$search_column]); ?>">← Επιστροφή στη λίστα</a>
+                            <button type="submit" name="update" class="btn-save">Ενημέρωση</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </form>
+    <?php endif; ?>
+</div>
 
-
-<?php elseif (isset($_GET['add']) && isset($_GET[$search_column])): ?>
-
-
+<?php elseif (isset($_GET['add']) && isset($_GET[$search_column])):
+    $add_search_value = (string)$_GET[$search_column];
+?>
 <!-- Create Form -->
-<h2>Νέα εγγραφή</h2>
-<table border="1" class="imagetable tablesorter">
-<form method="POST">
-    <input type="hidden" name="<?php echo $search_column; ?>" value="<?php echo $_GET[$search_column]; ?>">
-    <?php foreach ($columns as $column): 
-        if (in_array($column['COLUMN_NAME'],$skip_add_columns)) continue;
-        $input = '';
-        $is_disabled = in_array($column['COLUMN_NAME'], $hide_edit_columns) ? 'disabled' : '';
-        $edit_record[$search_column] = isset($_GET[$search_column]) ? $_GET[$search_column] : '';
-        switch ($column['DATA_TYPE']) {
-            case 'varchar':
-            case 'int':
-                $input = "<input type='text' name='". $column['COLUMN_NAME'] ."' value='". htmlspecialchars($edit_record[$column['COLUMN_NAME']] ?? '', ENT_QUOTES) ."' $is_disabled>";
-                break;
-            case 'date':
-                $input = "<input type='date' name='". $column['COLUMN_NAME'] ."' value='". ($edit_record[$column['COLUMN_NAME']] ?? '') ."'>";
-                break;
-            case 'tinyint':
-                $is_checked = ($edit_record[$column['COLUMN_NAME']] ?? 0) == 1 ? 'checked' : '';
-                $input = "<input type='checkbox' name='". $column['COLUMN_NAME'] ."' ". $is_checked ."/>";
-                break;
-            case 'text':
-                $input = "<textarea name='". $column['COLUMN_NAME'] ."' rows='4' cols='80'>".htmlspecialchars($edit_record[$column['COLUMN_NAME']] ?? '', ENT_QUOTES)."</textarea>";
-                break;
-            case 'enum':
-                // Extracting the enum values from COLUMN_TYPE
-                preg_match("/^enum\((.*)\)$/", $column['COLUMN_TYPE'], $matches);
-                $enum_values = str_getcsv($matches[1], ',', "'");
-                $input = "<select name='". $column['COLUMN_NAME'] ."'>";
-                foreach ($enum_values as $value) {
-                    $is_selected = ($edit_record[$column['COLUMN_NAME']] ?? '') == $value ? 'selected' : '';
-                    $input .= "<option value='$value' $is_selected>$value</option>";
-                }
-                $input .= "</select>";
-                break;
-            default:
-                # code...
-                break;
-        }
-        
-        
-        ?>
-        <tr>
-        <td><label><?php echo $column['COLUMN_COMMENT'] ?: $column['COLUMN_NAME']; ?>:</label></td>
-        <td><?php echo $input; ?></td>
-        </tr>
-    <?php endforeach; ?>
-    <tr><td>
-    <button type="submit" name="create">Δημιουργία</button> &nbsp;
-    <button class="btn-link btn-yellow"><a href="?<?php echo $search_column; ?>=<?php echo $edit_record[$search_column]; ?>">Λίστα</a></button>
-    </td><td></td></tr>
-    
-
-</table>
-</form>
+<div class="postgrad-form-wrapper">
+    <h1 class="postgrad-title"><?php echo $page_name; ?></h1>
+    <form method="POST">
+        <input type="hidden" name="<?php echo htmlspecialchars($search_column, ENT_QUOTES); ?>" value="<?php echo htmlspecialchars($add_search_value, ENT_QUOTES); ?>">
+        <table class="imagetable postgrad-form-table">
+            <thead>
+                <tr>
+                    <th colspan="2">
+                        <div class="postgrad-form-header">
+                            <span>Νέα εγγραφή</span>
+                            <span class="postgrad-form-badge">ΑΦΜ: <?php echo htmlspecialchars($add_search_value, ENT_QUOTES); ?></span>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($columns as $column):
+                    $col_name = $column['COLUMN_NAME'];
+                    if (in_array($col_name, $skip_add_columns)) continue;
+                    $is_disabled = in_array($col_name, $hide_edit_columns);
+                    $default_val = ($col_name === $search_column) ? $add_search_value : '';
+                    $input = renderPostgradFormField($column, $default_val, $is_disabled);
+                    $row_class = ($column['DATA_TYPE'] === 'text') ? ' class="is-textarea"' : '';
+                    $label_text = $column['COLUMN_COMMENT'] ?: $col_name;
+                    ?>
+                    <tr<?php echo $row_class; ?>>
+                        <td><label for="field_<?php echo htmlspecialchars($col_name, ENT_QUOTES); ?>"><?php echo htmlspecialchars($label_text, ENT_QUOTES); ?>:</label></td>
+                        <td><?php echo $input; ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                <tr class="form-actions-row">
+                    <td colspan="2">
+                        <div class="form-actions">
+                            <a class="btn-back-list" href="?<?php echo urlencode($search_column); ?>=<?php echo urlencode($add_search_value); ?>">← Επιστροφή στη λίστα</a>
+                            <button type="submit" name="create" class="btn-save">Δημιουργία</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </form>
+</div>
 
 <?php elseif (isset($_GET[$search_column])):
+    echo '<h1 class="postgrad-title">' . $page_name . '</h1>';
     // Fetch all records (if search_column == 'all')
     if ($_GET[$search_column] == 'all'){
         $query = "SELECT * FROM $table ";    
@@ -444,9 +650,12 @@ if (isset($_GET['edit'])):
     // echo $query;
     $result = $mysqli->query($query);
     $records = [];
+    $afm_value = (string)$_GET[$search_column];
+    $profile_link = renderEmployeeProfileLink($mysqli, $afm_value);
     if (mysqli_num_rows($result) == 0){
         echo "<h2>Δε βρέθηκαν εγγραφές</h2>";
-        echo "<br><button class='btn-link'><a href='postgrad.php?add=1&$search_column=".$_GET[$search_column]."'>Προσθήκη</a></button>";
+        echo $profile_link;
+        echo "<p><button class='btn-link'><a href='postgrad.php?add=1&" . urlencode($search_column) . "=" . urlencode($afm_value) . "'>Προσθήκη</a></button></p>";
         $mysqli->close();
         echo "</body></html>";
         die();
@@ -457,27 +666,7 @@ if (isset($_GET['edit'])):
 ?>
     <!-- Records List -->
     <h2>Λίστα εγγραφών</h2>
-    <?php
-    // Get employee ID from AFM to create link to employee page
-    $afm_value = $_GET[$search_column];
-    $emp_query = "SELECT id FROM employee WHERE afm like '%".$mysqli->real_escape_string($afm_value)."%' LIMIT 1";
-    $ektaktoi_query = "SELECT id FROM ektaktoi WHERE afm like '%".$mysqli->real_escape_string($afm_value)."%' LIMIT 1";
-    $ektaktoi_result = $mysqli->query($ektaktoi_query);
-    if ($ektaktoi_result && mysqli_num_rows($ektaktoi_result) > 0) {
-        $ektaktoi_row = $ektaktoi_result->fetch_assoc();
-        $ektaktoi_id = $ektaktoi_row['id'];
-        $profile_link = "<p><button class='btn-link'><a href='ektaktoi.php?id=$ektaktoi_id&op=view'>← Επιστροφή στην καρτέλα εκπαιδευτικού</a></button></p>";
-    } else {
-        $emp_query = "SELECT id FROM employee WHERE afm like '%".$mysqli->real_escape_string($afm_value)."%' LIMIT 1";
-        $emp_result = $mysqli->query($emp_query);
-        if ($emp_result && mysqli_num_rows($emp_result) > 0) {
-            $emp_row = $emp_result->fetch_assoc();
-            $emp_id = $emp_row['id'];
-            $profile_link = "<p><button class='btn-link'><a href='employee.php?id=$emp_id&op=view'>← Επιστροφή στην καρτέλα εκπαιδευτικού</a></button></p>";
-        }
-    }
-    echo $profile_link;
-    ?>
+    <?php echo $profile_link; ?>
     <table border="1" class="imagetable tablesorter" style="width:100%;">
         <thead>
         <tr>
@@ -520,11 +709,9 @@ if (isset($_GET['edit'])):
         </tfoot>
     </table>
 <?php else: ?>
-    <h1>Δεν υπάρχουν εγγραφές για εμφάνιση</h1>
+    <h1 class="postgrad-title">Δεν υπάρχουν εγγραφές για εμφάνιση</h1>
 <?php endif; ?>
 
-<script type="text/javascript" src="../js/jquery.js"></script>
-<script type="text/javascript" src="../js/jquery.tablesorter.min.js"></script>
 <script>
 function confirmDelete() {
     return confirm('Είστε σίγουροι ότι θέλετε να διαγράψετε αυτή την εγγραφή;');
