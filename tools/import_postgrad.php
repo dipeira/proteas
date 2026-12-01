@@ -305,6 +305,7 @@ header('Content-type: text/html; charset=utf-8');
     echo "<tr><td>7</td><td>synafeia</td><td>0/1 ή ΝΑΙ/NAI/ΟΧΙ/OXI</td><td>Συνάφεια (0 ή ΟΧΙ=Όχι, 1 ή ΝΑΙ=Ναι)</td></tr>";
     echo "</tbody>";
     echo "</table>";
+    echo "<p><strong>Σημ.:</strong> Κατά την εισαγωγή ενημερώνεται αυτόματα και το πεδίο <strong>met_did</strong> στον πίνακα μόνιμων (<code>employee</code>) ή αναπληρωτών (<code>ektaktoi</code>) ανάλογα με την κατηγορία (1: Μεταπτυχιακό, 2: Διδακτορικό, 3: Μεταπτυχιακό &amp; Διδακτορικό, 4: Integrated master).</p>";
     echo "<p style='margin-top: 15px;'><a href='templates/postgrad.csv' class='link-sample' download>📥 Λήψη δείγματος CSV Μεταπτυχιακών (postgrad.csv)</a></p>";
     echo "</div>";
 
@@ -353,6 +354,78 @@ header('Content-type: text/html; charset=utf-8');
   mysqli_query($mysqlconnection, "SET NAMES 'utf8'");
   mysqli_query($mysqlconnection, "SET CHARACTER SET 'utf8'");
 
+  /**
+   * Validate and normalize postgrad category string.
+   *
+   * @param string $category Raw category from CSV.
+   * @return string|false Normalized category or false if invalid.
+   */
+  function normalizePostgradCategory($category)
+  {
+    $map = array(
+      'Μεταπτυχιακό' => 'Μεταπτυχιακό',
+      'ΜΕΤΑΠΤΥΧΙΑΚΟ' => 'Μεταπτυχιακό',
+      'Διδακτορικό' => 'Διδακτορικό',
+      'ΔΙΔΑΚΤΟΡΙΚΟ' => 'Διδακτορικό',
+      'Ενιαίος και αδιάσπαστος τίτλος σπουδών μεταπτυχιακού επιπέδου (Integrated master)' => 'Ενιαίος και αδιάσπαστος τίτλος σπουδών μεταπτυχιακού επιπέδου (Integrated master)',
+      'ΕΝΙΑΙΟΣ ΚΑΙ ΑΔΙΑΣΠΑΣΤΟΣ ΤΙΤΛΟΣ ΣΠΟΥΔΩΝ ΜΕΤΑΠΤΥΧΙΑΚΟΥ ΕΠΙΠΕΔΟΥ (INTEGRATED MASTER)' => 'Ενιαίος και αδιάσπαστος τίτλος σπουδών μεταπτυχιακού επιπέδου (Integrated master)',
+    );
+    return isset($map[$category]) ? $map[$category] : false;
+  }
+
+  /**
+   * Compute new met_did value combining existing value and imported category.
+   *
+   * @param int|null $current_met_did Existing met_did value.
+   * @param string $category Normalized category string.
+   * @return int Updated met_did value (1, 2, 3, or 4).
+   */
+  function computeMetDid($current_met_did, $category)
+  {
+    $current = intval($current_met_did);
+    if ($category === 'Μεταπτυχιακό') {
+      return ($current === 2 || $current === 3) ? 3 : 1;
+    }
+    if ($category === 'Διδακτορικό') {
+      return ($current === 1 || $current === 3) ? 3 : 2;
+    }
+    if ($category === 'Ενιαίος και αδιάσπαστος τίτλος σπουδών μεταπτυχιακού επιπέδου (Integrated master)') {
+      return ($current === 1 || $current === 2 || $current === 3) ? $current : 4;
+    }
+    return $current;
+  }
+
+  /**
+   * Locate a teacher in employee (first) or ektaktoi by AFM.
+   *
+   * @param mysqli $mysqlconnection Active database connection.
+   * @param string $raw_afm Raw AFM value from CSV.
+   * @return array|null Teacher record metadata or null if not found.
+   */
+  function findTeacherByAfm($mysqlconnection, $raw_afm)
+  {
+    $id_num = intval($raw_afm);
+    $raw_esc = mysqli_real_escape_string($mysqlconnection, $raw_afm);
+    $padded = (strlen($raw_afm) == 8) ? '0' . $raw_afm : $raw_afm;
+    $padded_esc = mysqli_real_escape_string($mysqlconnection, $padded);
+    $where = "afm = '$raw_esc' OR afm = '$padded_esc' OR afm = $id_num";
+
+    foreach (array('employee', 'ektaktoi') as $table) {
+      $qry = "SELECT id, comments, met_did FROM $table WHERE $where LIMIT 1";
+      $res = mysqli_query($mysqlconnection, $qry);
+      if ($res && mysqli_num_rows($res) > 0) {
+        $row = mysqli_fetch_assoc($res);
+        return array(
+          'table' => $table,
+          'id' => intval($row['id']),
+          'comments' => $row['comments'],
+          'met_did' => $row['met_did'],
+        );
+      }
+    }
+    return null;
+  }
+
   // Check import type
   $import_type = isset($_POST['import_type']) ? $_POST['import_type'] : 'postgrad';
 
@@ -374,6 +447,7 @@ header('Content-type: text/html; charset=utf-8');
     $er_msg = '';
     $employee_updated = 0;
     $ektaktoi_updated = 0;
+    $postgrad_inserted = 0;
     $log_entries = array();
 
     // set max execution time (for large files)
@@ -381,6 +455,7 @@ header('Content-type: text/html; charset=utf-8');
 
     // initialize arrays for queries
     $update_queries = array();
+    $pending_met_did = array();
 
     // Determine number of columns based on import type
     $expected_cols = ($import_type === 'comments') ? 3 : 7;
@@ -431,29 +506,14 @@ header('Content-type: text/html; charset=utf-8');
           break;
         }
 
-        // validate category
-        $valid_categories = array(
-          'Μεταπτυχιακό',
-          'Διδακτορικό',
-          'Ενιαίος και αδιάσπαστος τίτλος σπουδών μεταπτυχιακού επιπέδου (Integrated master)',
-          'ΜΕΤΑΠΤΥΧΙΑΚΟ',
-          'ΔΙΔΑΚΤΟΡΙΚΟ',
-          'ΕΝΙΑΙΟΣ ΚΑΙ ΑΔΙΑΣΠΑΣΤΟΣ ΤΙΤΛΟΣ ΣΠΟΥΔΩΝ ΜΕΤΑΠΤΥΧΙΑΚΟΥ ΕΠΙΠΕΔΟΥ (INTEGRATED MASTER)'
-        );
-        if (!in_array($category, $valid_categories)) {
+        // validate & normalize category
+        $normalized_category = normalizePostgradCategory($category);
+        if ($normalized_category === false) {
           $error = true;
           $er_msg = "Σφάλμα: Άκυρη κατηγορία '$category' στη γραμμή " . ($num + 2);
           break;
         }
-
-        // Convert uppercase to proper case
-        if ($category == 'ΜΕΤΑΠΤΥΧΙΑΚΟ') {
-          $category = 'Μεταπτυχιακό';
-        } else if ($category == 'ΔΙΔΑΚΤΟΡΙΚΟ') {
-          $category = 'Διδακτορικό';
-        } else if ($category == 'ΕΝΙΑΙΟΣ ΚΑΙ ΑΔΙΑΣΠΑΣΤΟΣ ΤΙΤΛΟΣ ΣΠΟΥΔΩΝ ΜΕΤΑΠΤΥΧΙΑΚΟΥ ΕΠΙΠΕΔΟΥ (INTEGRATED MASTER)') {
-          $category = 'Ενιαίος και αδιάσπαστος τίτλος σπουδών μεταπτυχιακού επιπέδου (Integrated master)';
-        }
+        $category = $normalized_category;
 
         // validate comment
         if (empty($comment)) {
@@ -462,23 +522,14 @@ header('Content-type: text/html; charset=utf-8');
           break;
         }
 
-        // Determine met_did value based on category
-        $met_did = 0;
-        if ($category == 'Μεταπτυχιακό') {
-          $met_did = 1;
-        } else if ($category == 'Διδακτορικό') {
-          $met_did = 2;
-        } else if ($category == 'Ενιαίος και αδιάσπαστος τίτλος σπουδών μεταπτυχιακού επιπέδου (Integrated master)') {
-          $met_did = 4;
-        }
-
         $target_table = null;
         $target_id = null;
         $existing_comment = null;
+        $existing_met_did = 0;
 
         if ($is_am) {
           // Search in employee table by AM
-          $qry_emp = "SELECT id, comments FROM employee WHERE am = $id_num";
+          $qry_emp = "SELECT id, comments, met_did FROM employee WHERE am = $id_num";
           $result_emp = mysqli_query($mysqlconnection, $qry_emp);
 
           if (mysqli_num_rows($result_emp) > 0) {
@@ -486,42 +537,23 @@ header('Content-type: text/html; charset=utf-8');
             $target_table = 'employee';
             $target_id = $row_emp['id'];
             $existing_comment = $row_emp['comments'];
+            $existing_met_did = $row_emp['met_did'];
           } else {
             // AM not found in permanent teachers
             $warnings++;
             $warn_msg .= "Προειδοποίηση: ΑΜ $raw_id δεν βρέθηκε στους μονίμους (γραμμή " . ($num + 2) . ")<br>";
           }
         } else {
-          // Search in employee table first by AFM
-          $raw_id_esc = mysqli_real_escape_string($mysqlconnection, $raw_id);
-          $padded_id = (strlen($raw_id) == 8) ? '0' . $raw_id : $raw_id;
-          $padded_id_esc = mysqli_real_escape_string($mysqlconnection, $padded_id);
-
-          $qry_emp = "SELECT id, comments FROM employee WHERE afm = '$raw_id_esc' OR afm = '$padded_id_esc' OR afm = $id_num";
-          $result_emp = mysqli_query($mysqlconnection, $qry_emp);
-
-          if (mysqli_num_rows($result_emp) > 0) {
-            // Found in employee table
-            $row_emp = mysqli_fetch_assoc($result_emp);
-            $target_table = 'employee';
-            $target_id = $row_emp['id'];
-            $existing_comment = $row_emp['comments'];
+          $teacher = findTeacherByAfm($mysqlconnection, $raw_id);
+          if ($teacher !== null) {
+            $target_table = $teacher['table'];
+            $target_id = $teacher['id'];
+            $existing_comment = $teacher['comments'];
+            $existing_met_did = $teacher['met_did'];
           } else {
-            // Search in ektaktoi table by AFM
-            $qry_ekt = "SELECT id, comments FROM ektaktoi WHERE afm = '$raw_id_esc' OR afm = '$padded_id_esc' OR afm = $id_num";
-            $result_ekt = mysqli_query($mysqlconnection, $qry_ekt);
-
-            if (mysqli_num_rows($result_ekt) > 0) {
-              // Found in ektaktoi table
-              $row_ekt = mysqli_fetch_assoc($result_ekt);
-              $target_table = 'ektaktoi';
-              $target_id = $row_ekt['id'];
-              $existing_comment = $row_ekt['comments'];
-            } else {
-              // Teacher not found
-              $warnings++;
-              $warn_msg .= "Προειδοποίηση: ΑΦΜ $raw_id δεν βρέθηκε ούτε στους μονίμους ούτε στους αναπληρωτές (γραμμή " . ($num + 2) . ")<br>";
-            }
+            // Teacher not found
+            $warnings++;
+            $warn_msg .= "Προειδοποίηση: ΑΦΜ $raw_id δεν βρέθηκε ούτε στους μονίμους ούτε στους αναπληρωτές (γραμμή " . ($num + 2) . ")<br>";
           }
         }
 
@@ -532,7 +564,8 @@ header('Content-type: text/html; charset=utf-8');
             $warnings++;
             $warn_msg .= "Προειδοποίηση: Το σχόλιο για $id_type $raw_id υπάρχει ήδη και δεν θα ξαναπροστεθεί (γραμμή " . ($num + 2) . ")<br>";
           } else {
-            // Append new comment
+            // Append new comment and update met_did
+            $met_did = computeMetDid($existing_met_did, $category);
             $new_comment = empty($existing_comment) ? $comment : $existing_comment . "\n" . $comment;
             $new_comment = mysqli_real_escape_string($mysqlconnection, $new_comment);
 
@@ -545,7 +578,8 @@ header('Content-type: text/html; charset=utf-8');
         // postgrad detail importing
       } else {
         // POSTGRAD IMPORT LOGIC
-        $afm = intval($data[0]);
+        $raw_afm = trim($data[0]);
+        $afm = intval($raw_afm);
         $category = $data[1];
         $title = $data[2];
         $idryma = $data[3];
@@ -561,28 +595,14 @@ header('Content-type: text/html; charset=utf-8');
           break;
         }
 
-        // validate category
-        $valid_categories = array(
-          'Μεταπτυχιακό',
-          'Διδακτορικό',
-          'Ενιαίος και αδιάσπαστος τίτλος σπουδών μεταπτυχιακού επιπέδου (Integrated master)',
-          'ΜΕΤΑΠΤΥΧΙΑΚΟ',
-          'ΔΙΔΑΚΤΟΡΙΚΟ',
-          'ΕΝΙΑΙΟΣ ΚΑΙ ΑΔΙΑΣΠΑΣΤΟΣ ΤΙΤΛΟΣ ΣΠΟΥΔΩΝ ΜΕΤΑΠΤΥΧΙΑΚΟΥ ΕΠΙΠΕΔΟΥ (INTEGRATED MASTER)'
-        );
-        if (!in_array($category, $valid_categories)) {
+        // validate & normalize category
+        $normalized_category = normalizePostgradCategory($category);
+        if ($normalized_category === false) {
           $error = true;
           $er_msg = "Σφάλμα: Άκυρη κατηγορία '$category' στη γραμμή " . ($num + 2);
           break;
         }
-        // Normalize uppercase to proper case
-        if ($category == 'ΜΕΤΑΠΤΥΧΙΑΚΟ') {
-          $category = 'Μεταπτυχιακό';
-        } else if ($category == 'ΔΙΔΑΚΤΟΡΙΚΟ') {
-          $category = 'Διδακτορικό';
-        } else if ($category == 'ΕΝΙΑΙΟΣ ΚΑΙ ΑΔΙΑΣΠΑΣΤΟΣ ΤΙΤΛΟΣ ΣΠΟΥΔΩΝ ΜΕΤΑΠΤΥΧΙΑΚΟΥ ΕΠΙΠΕΔΟΥ (INTEGRATED MASTER)') {
-          $category = 'Ενιαίος και αδιάσπαστος τίτλος σπουδών μεταπτυχιακού επιπέδου (Integrated master)';
-        }
+        $category = $normalized_category;
 
         // check if title and institution are not empty
         if (empty($title) || empty($idryma)) {
@@ -617,8 +637,14 @@ header('Content-type: text/html; charset=utf-8');
           break;
         }
 
+        // escape strings for SQL
+        $title = mysqli_real_escape_string($mysqlconnection, $title);
+        $idryma = mysqli_real_escape_string($mysqlconnection, $idryma);
+        $aitisi_protocol_esc = mysqli_real_escape_string($mysqlconnection, $aitisi_protocol);
+        $praxi = mysqli_real_escape_string($mysqlconnection, $praxi);
+
         // check if afm-title-protocol already exists in postgrad table
-        $qry = "SELECT id FROM postgrad WHERE afm = $afm AND title = '$title' AND aitisi_protocol = '$aitisi_protocol'";
+        $qry = "SELECT id FROM postgrad WHERE afm = $afm AND title = '$title' AND aitisi_protocol = '$aitisi_protocol_esc'";
         if (mysqli_num_rows(mysqli_query($mysqlconnection, $qry)) > 0) {
           $warnings++;
           $warn_msg .= "Προειδοποίηση: Ο συνδυασμός ΑΦΜ - Τίτλος - Πρωτόκολλο (για το ΑΦΜ: $afm) υπάρχει ήδη (γραμμή " . ($num + 2) . "). Η εισαγωγή παραλείφθηκε.<br>";
@@ -626,23 +652,48 @@ header('Content-type: text/html; charset=utf-8');
           continue;
         }
 
-        // escape strings for SQL
-        $title = mysqli_real_escape_string($mysqlconnection, $title);
-        $idryma = mysqli_real_escape_string($mysqlconnection, $idryma);
-        $praxi = mysqli_real_escape_string($mysqlconnection, $praxi);
-
         // prepare insert query
         $import = "INSERT INTO postgrad (afm, category, title, idryma, aitisi_protocol, praxi, synafeia, anagnwrish, gnhsiothta)
-                     VALUES ('$afm', '$category', '$title', '$idryma', '$aitisi_protocol', '$praxi', '$synafeia', 0, 0)";
+                     VALUES ('$afm', '$category', '$title', '$idryma', '$aitisi_protocol_esc', '$praxi', '$synafeia', 0, 0)";
 
         $update_queries[] = array('table' => 'postgrad', 'query' => $import);
         $saves++;
+
+        // Queue met_did update for employee / ektaktoi
+        $teacher = findTeacherByAfm($mysqlconnection, $raw_afm);
+        if ($teacher !== null) {
+          $t_key = $teacher['table'] . ':' . $teacher['id'];
+          if (!isset($pending_met_did[$t_key])) {
+            $pending_met_did[$t_key] = array(
+              'table' => $teacher['table'],
+              'id' => $teacher['id'],
+              'original' => $teacher['met_did'],
+              'met_did' => intval($teacher['met_did']),
+            );
+          }
+          $pending_met_did[$t_key]['met_did'] = computeMetDid($pending_met_did[$t_key]['met_did'], $category);
+        } else {
+          $warnings++;
+          $warn_msg .= "Προειδοποίηση: ΑΦΜ $raw_afm δεν βρέθηκε στους μονίμους ή αναπληρωτές για ενημέρωση του met_did (γραμμή " . ($num + 2) . ")<br>";
+        }
       }
 
       $num++;
     }
 
     fclose($handle);
+
+    // Enqueue one met_did update per affected employee / ektaktoi record
+    if (!$error && $import_type !== 'comments') {
+      foreach ($pending_met_did as $entry) {
+        if ($entry['original'] === null || intval($entry['original']) !== $entry['met_did']) {
+          $update_queries[] = array(
+            'table' => $entry['table'],
+            'query' => "UPDATE {$entry['table']} SET met_did = {$entry['met_did']} WHERE id = {$entry['id']}",
+          );
+        }
+      }
+    }
 
     // if errors detected
     if ($error) {
@@ -670,7 +721,9 @@ header('Content-type: text/html; charset=utf-8');
 
       if (mysqli_query($mysqlconnection, $q_str)) {
         $successful++;
-        if ($table === 'employee') {
+        if ($table === 'postgrad') {
+          $postgrad_inserted++;
+        } else if ($table === 'employee') {
           $employee_updated++;
         } else if ($table === 'ektaktoi') {
           $ektaktoi_updated++;
@@ -704,7 +757,11 @@ header('Content-type: text/html; charset=utf-8');
       echo "</ul>";
     } else {
       // Display statistics for postgrad import
-      echo "<p><strong>Εγγραφές που εισήχθησαν: $successful</strong></p>";
+      echo "<p><strong>Εγγραφές που εισήχθησαν: $postgrad_inserted</strong></p>";
+      echo "<ul>";
+      echo "<li>Ενημερωμένοι Μόνιμοι (met_did): <strong>$employee_updated</strong></li>";
+      echo "<li>Ενημερωμένοι Αναπληρωτές (met_did): <strong>$ektaktoi_updated</strong></li>";
+      echo "</ul>";
     }
 
     if ($failed > 0) {
@@ -733,7 +790,9 @@ header('Content-type: text/html; charset=utf-8');
       $log_content .= "Ενημερωμένοι Αναπληρωτές: $ektaktoi_updated\n";
       $log_content .= "Σύνολο Ενημερωμένων: $successful\n";
     } else {
-      $log_content .= "Εγγραφές που εισήχθησαν: $successful\n";
+      $log_content .= "Εγγραφές που εισήχθησαν: $postgrad_inserted\n";
+      $log_content .= "Ενημερωμένοι Μόνιμοι (met_did): $employee_updated\n";
+      $log_content .= "Ενημερωμένοι Αναπληρωτές (met_did): $ektaktoi_updated\n";
     }
     $log_content .= "Αποτυχίες: $failed\n";
     $log_content .= "Προειδοποιήσεις: $warnings\n\n";
