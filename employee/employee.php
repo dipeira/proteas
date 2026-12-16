@@ -1046,10 +1046,14 @@ if ($_GET['op']=="edit") {
     
     // ========== ΠΡΟΣΩΠΙΚΑ (Personal Information) ==========
     echo "<tr><td colspan=2>Προσωπικα</td></tr>";
-    echo "<tr><td>Επώνυμο</td><td><input type='text' name='surname' value=$surname /></td></tr>";
-    echo "<tr><td>Όνομα</td><td><input type='text' name='name' value=$name /></td></tr>";
-    echo "<tr><td>Πατρώνυμο</td><td><input type='text' name='patrwnymo' value=$patrwnymo /></td></tr>";
-    echo "<tr><td>Μητρώνυμο</td><td><input type='text' name='mhtrwnymo' value=$mhtrwnymo /></td></tr>";
+    $surname_esc = htmlspecialchars((string)$surname, ENT_QUOTES, 'UTF-8');
+    $name_esc = htmlspecialchars((string)$name, ENT_QUOTES, 'UTF-8');
+    $patrwnymo_esc = htmlspecialchars((string)$patrwnymo, ENT_QUOTES, 'UTF-8');
+    $mhtrwnymo_esc = htmlspecialchars((string)$mhtrwnymo, ENT_QUOTES, 'UTF-8');
+    echo "<tr><td>Επώνυμο</td><td><input type='text' name='surname' value='$surname_esc' /></td></tr>";
+    echo "<tr><td>Όνομα</td><td><input type='text' name='name' value='$name_esc' /></td></tr>";
+    echo "<tr><td>Πατρώνυμο</td><td><input type='text' name='patrwnymo' value='$patrwnymo_esc' /></td></tr>";
+    echo "<tr><td>Μητρώνυμο</td><td><input type='text' name='mhtrwnymo' value='$mhtrwnymo_esc' /></td></tr>";
     echo "<tr><td>Α.Φ.Μ.</td><td><input type='text' name='afm' value=$afm /></td></tr>";
     echo "<tr><td>email</td><td><input type='text' name='email' value='$email' /></td></tr>";
     echo "<tr><td>email (ΠΣΔ)</td><td><input type='text' name='email_psd' value='$email_psd' /></td></tr>";
@@ -1541,9 +1545,12 @@ elseif ($_GET['op']=="view") {
     echo "<td colspan=2 align='center'>";
     //Form gia Bebaiwsh
     echo "<form id='wordfrm' name='wordfrm' action='' method='POST'>";
-    echo "<input type='hidden' name='surname' value=$surname>";
-    echo "<input type='hidden' name='name' value=$name>";
-    echo "<input type='hidden' name='patrwnymo' value=$patrwnymo>";
+    $surname_esc = htmlspecialchars((string)$surname, ENT_QUOTES, 'UTF-8');
+    $name_esc = htmlspecialchars((string)$name, ENT_QUOTES, 'UTF-8');
+    $patrwnymo_esc = htmlspecialchars((string)$patrwnymo, ENT_QUOTES, 'UTF-8');
+    echo "<input type='hidden' name='surname' value='$surname_esc'>";
+    echo "<input type='hidden' name='name' value='$name_esc'>";
+    echo "<input type='hidden' name='patrwnymo' value='$patrwnymo_esc'>";
     echo "<input type='hidden' name='klados' value=$klados>";
     echo "<input type='hidden' name='am' value=$am>";
     echo "<input type='hidden' name='vathm' value=$vathm>";
@@ -1564,9 +1571,9 @@ elseif ($_GET['op']=="view") {
     if ($_SESSION['user'] === 'pispe' || $usrlvl == 0){
       echo "<form id='metakfrm' name='metakfrm' action='metakinhsh.php' method='POST'>";
       echo "<input type='hidden' name='type' value='mon'>";
-      echo "<input type='hidden' name='surname' value=$surname>";
-      echo "<input type='hidden' name='name' value=$name>";
-      echo "<input type='hidden' name='patrwnymo' value=$patrwnymo>";
+      echo "<input type='hidden' name='surname' value='$surname_esc'>";
+      echo "<input type='hidden' name='name' value='$name_esc'>";
+      echo "<input type='hidden' name='patrwnymo' value='$patrwnymo_esc'>";
       echo "<input type='hidden' name='klados' value=$klados>";
       echo "<input type='hidden' name='yphrethsh' value='$sxol_str'>";
       echo "<input type='hidden' name='am' value=$am>";

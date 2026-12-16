@@ -757,10 +757,14 @@ if ($_GET['op']=="edit")
         echo "<h3>Επεξεργασία αναπληρωτή εκπαιδευτικού</h3>";
         echo "<form id='updatefrm' name='update' action='update_ekt.php' method='POST'>";
         echo "<table class=\"imagetable\" border='1'>";
-        echo "<tr><td>Επώνυμο</td><td><input type='text' name='surname' value=$surname /></td></tr>";
-        echo "<tr><td>Όνομα</td><td><input type='text' name='name' value=$name /></td></tr>";
-        echo "<tr><td>Πατρώνυμο</td><td><input type='text' name='patrwnymo' value=$patrwnymo /></td></tr>";
-        echo "<tr><td>Μητρώνυμο</td><td><input type='text' name='mhtrwnymo' value=$mhtrwnymo /></td></tr>";
+        $surname_esc = htmlspecialchars((string)$surname, ENT_QUOTES, 'UTF-8');
+        $name_esc = htmlspecialchars((string)$name, ENT_QUOTES, 'UTF-8');
+        $patrwnymo_esc = htmlspecialchars((string)$patrwnymo, ENT_QUOTES, 'UTF-8');
+        $mhtrwnymo_esc = htmlspecialchars((string)$mhtrwnymo, ENT_QUOTES, 'UTF-8');
+        echo "<tr><td>Επώνυμο</td><td><input type='text' name='surname' value='$surname_esc' /></td></tr>";
+        echo "<tr><td>Όνομα</td><td><input type='text' name='name' value='$name_esc' /></td></tr>";
+        echo "<tr><td>Πατρώνυμο</td><td><input type='text' name='patrwnymo' value='$patrwnymo_esc' /></td></tr>";
+        echo "<tr><td>Μητρώνυμο</td><td><input type='text' name='mhtrwnymo' value='$mhtrwnymo_esc' /></td></tr>";
         echo "<tr><td>Α.Φ.Μ.</td><td><input type='text' name='afm' value=$afm /></td></tr>";
         echo "<tr><td>Σταθερό</td><td><input type='text' name='stathero' value=$stathero /></td></tr>";
         echo "<tr><td>Κινητό</td><td><input type='text' name='kinhto' value=$kinhto /></td></tr>";
@@ -1228,9 +1232,12 @@ elseif ($_GET['op']=="view")
             'minDate' => '2020-01-01'
         ));
         echo "<br>";
-        echo "<input type='hidden' name='surname' value=$surname>";
-        echo "<input type='hidden' name='name' value=$name>";
-        echo "<input type='hidden' name='patrwnymo' value=$patrwnymo>";
+        $surname_esc = htmlspecialchars((string)$surname, ENT_QUOTES, 'UTF-8');
+        $name_esc = htmlspecialchars((string)$name, ENT_QUOTES, 'UTF-8');
+        $patrwnymo_esc = htmlspecialchars((string)$patrwnymo, ENT_QUOTES, 'UTF-8');
+        echo "<input type='hidden' name='surname' value='$surname_esc'>";
+        echo "<input type='hidden' name='name' value='$name_esc'>";
+        echo "<input type='hidden' name='patrwnymo' value='$patrwnymo_esc'>";
         echo "<input type='hidden' name='klados' value='$klados'>";
         //echo "<input type='hidden' name='afm' value=$afm>";
         echo "<input type='hidden' name='ada' value='$ada'>";
@@ -1251,9 +1258,9 @@ elseif ($_GET['op']=="view")
         if ($_SESSION['user'] === 'pispe' || $usrlvl == 0){
           echo "<form id='metakfrm' name='metakfrm' action='metakinhsh.php' method='POST'>";
           echo "<input type='hidden' name='type' value=$type>";
-          echo "<input type='hidden' name='surname' value=$surname>";
-          echo "<input type='hidden' name='name' value=$name>";
-          echo "<input type='hidden' name='patrwnymo' value=$patrwnymo>";
+          echo "<input type='hidden' name='surname' value='$surname_esc'>";
+          echo "<input type='hidden' name='name' value='$name_esc'>";
+          echo "<input type='hidden' name='patrwnymo' value='$patrwnymo_esc'>";
           echo "<input type='hidden' name='klados' value='$klados'>";
           echo "<input type='hidden' name='afm' value=$afm>";
           echo "<input type='hidden' name='ada' value='$ada'>";

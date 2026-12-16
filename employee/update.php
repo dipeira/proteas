@@ -21,8 +21,8 @@ mysqli_query($mysqlconnection, "SET CHARACTER SET 'utf8'");
 $ip = $_SERVER['REMOTE_ADDR'];
 
 $id = $_POST['id'];
-$name = $_POST["name"];  
-$surname = $_POST['surname']; 
+$name = mysqli_real_escape_string($mysqlconnection, trim($_POST["name"]));  
+$surname = mysqli_real_escape_string($mysqlconnection, trim($_POST['surname'])); 
 $klados =$_POST['klados']; 
 
 if ($_POST['org'] == ""){

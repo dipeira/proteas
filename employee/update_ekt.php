@@ -21,8 +21,8 @@
   
 
   $id = $_POST['id'];
-  $name = $_POST["name"];  
-  $surname = $_POST['surname']; 
+  $name = mysqli_real_escape_string($mysqlconnection, trim($_POST["name"]));  
+  $surname = mysqli_real_escape_string($mysqlconnection, trim($_POST['surname'])); 
   $klados =$_POST['klados']; 
   $stathero = $_POST['stathero'];
   $kinhto = $_POST['kinhto'];
